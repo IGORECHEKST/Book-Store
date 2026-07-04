@@ -54,6 +54,7 @@ public class ShoppingCartServiceImpl implements ShoppingCartService {
                 });
 
         cartItemRepository.save(cartItem);
+        shoppingCart.getCartItems().add(cartItem);
         return shoppingCartMapper.toDto(shoppingCart);
     }
 
@@ -94,7 +95,6 @@ public class ShoppingCartServiceImpl implements ShoppingCartService {
     @Override
     @Transactional
     public void clear(ShoppingCart shoppingCart) {
-        cartItemRepository.deleteAllByShoppingCartId(shoppingCart.getId());
         shoppingCart.getCartItems().clear();
     }
 

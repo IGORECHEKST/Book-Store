@@ -10,6 +10,7 @@ import org.mapstruct.Mapping;
 public interface UserMapper {
     UserResponseDto toDto(User user);
 
+    @Mapping(target = "id", ignore = true)
     @Mapping(target = "roles", ignore = true)
     @Mapping(target = "authorities", ignore = true)
     @Mapping(target = "deleted", ignore = true)
