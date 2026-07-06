@@ -10,6 +10,7 @@ import com.example.demo.mapper.OrderMapper;
 import com.example.demo.model.Order;
 import com.example.demo.model.OrderItem;
 import com.example.demo.model.ShoppingCart;
+import com.example.demo.model.Status;
 import com.example.demo.model.User;
 import com.example.demo.repository.OrderItemRepository;
 import com.example.demo.repository.OrderRepository;
@@ -17,6 +18,7 @@ import com.example.demo.repository.ShoppingCartRepository;
 import com.example.demo.service.OrderService;
 import com.example.demo.service.ShoppingCartService;
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -47,6 +49,8 @@ public class OrderServiceImpl implements OrderService {
         Order order = orderMapper.toModel(requestDto);
         order.setUser(user);
         order.setTotal(calculateTotal(cart));
+        order.setStatus(Status.PENDING);
+        order.setOrderDate(LocalDateTime.now());
         order.setOrderItems(createOrderItems(cart, order));
 
         Order savedOrder = orderRepository.save(order);
@@ -76,16 +80,22 @@ public class OrderServiceImpl implements OrderService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<OrderItemResponseDto> getOrderItems(Long orderId) {
-        return orderItemRepository.findAllByOrderId(orderId).stream()
+    public List<OrderItemResponseDto> getOrderItems(Long userId, Long orderId) {
+        Order order = orderRepository.findByIdAndUserId(orderId, userId)
+                .orElseThrow(() -> new EntityNotFoundException("Can't find order by id "
+                        + orderId + " for user id " + userId));
+        return orderItemRepository.findAllByOrderId(order.getId()).stream()
                 .map(orderItemMapper::toDto)
                 .toList();
     }
 
     @Override
     @Transactional(readOnly = true)
-    public OrderItemResponseDto getOrderItem(Long orderId, Long itemId) {
-        return orderItemRepository.findByIdAndOrderId(itemId, orderId)
+    public OrderItemResponseDto getOrderItem(Long userId, Long orderId, Long itemId) {
+        Order order = orderRepository.findByIdAndUserId(orderId, userId)
+                .orElseThrow(() -> new EntityNotFoundException("Can't find order by id "
+                        + orderId + " for user id " + userId));
+        return orderItemRepository.findByIdAndOrderId(itemId, order.getId())
                 .map(orderItemMapper::toDto)
                 .orElseThrow(() -> new EntityNotFoundException("Can't find order item "
                         + itemId

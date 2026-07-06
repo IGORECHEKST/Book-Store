@@ -20,5 +20,8 @@ public interface OrderMapper {
     @Mapping(target = "status", constant = "PENDING")
     @Mapping(target = "orderDate", expression = "java(java.time.LocalDateTime.now())")
     @Mapping(target = "deleted", constant = "false")
+    @Mapping(target = "user", ignore = true)
+    @Mapping(target = "total", ignore = true)
+    @Mapping(target = "orderItems", ignore = true)
     Order toModel(CreateOrderRequestDto requestDto);
 }

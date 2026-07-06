@@ -70,8 +70,11 @@ public class OrderController {
     @PreAuthorize("hasRole('USER')")
     @Operation(summary = "Get all order items",
             description = "Retrieve all items for a specific order")
-    public List<OrderItemResponseDto> getOrderItems(@PathVariable Long orderId) {
-        return orderService.getOrderItems(orderId);
+    public List<OrderItemResponseDto> getOrderItems(
+            @AuthenticationPrincipal User user,
+            @PathVariable Long orderId
+    ) {
+        return orderService.getOrderItems(user.getId(), orderId);
     }
 
     @GetMapping("/{orderId}/items/{itemId}")
@@ -79,9 +82,10 @@ public class OrderController {
     @Operation(summary = "Get specific order item",
             description = "Retrieve a specific item within an order")
     public OrderItemResponseDto getOrderItem(
+            @AuthenticationPrincipal User user,
             @PathVariable Long orderId,
             @PathVariable Long itemId
     ) {
-        return orderService.getOrderItem(orderId, itemId);
+        return orderService.getOrderItem(user.getId(), orderId, itemId);
     }
 }

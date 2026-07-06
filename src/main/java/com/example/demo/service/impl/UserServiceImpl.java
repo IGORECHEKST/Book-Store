@@ -27,6 +27,7 @@ public class UserServiceImpl implements UserService {
     private final ShoppingCartService shoppingCartService;
 
     @Override
+    @Transactional
     public UserResponseDto register(UserRegistrationRequestDto requestDto)
             throws RegistrationException {
         if (userRepository.existsByEmail(requestDto.getEmail())) {
@@ -40,9 +41,10 @@ public class UserServiceImpl implements UserService {
         Role userRole = roleService.getRoleByRoleName(Role.RoleName.ROLE_USER);
         user.setRoles(Set.of(userRole));
 
-        userRepository.save(user);
-        shoppingCartService.registerNewShoppingCart(user);
-        return userMapper.toDto(user);
+        User savedUser = userRepository.save(user);
+
+        shoppingCartService.registerNewShoppingCart(savedUser);
+
+        return userMapper.toDto(savedUser);
     }
 }
-

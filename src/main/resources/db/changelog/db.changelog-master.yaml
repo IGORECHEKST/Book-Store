@@ -19,3 +19,9 @@ databaseChangeLog:
       file: db/changelog/changes/09-create-cart-items-table.yaml
   - include:
       file: db/changelog/changes/10-create-orders-and-order-items-tables.yaml
+  - include:
+      file: db/changelog/changes/11-insert-default-books.yaml
+  - include:
+      file: db/changelog/changes/12-insert-default-categories.yaml
+  - include:
+      file: db/changelog/changes/13-link-books-categories.yaml
